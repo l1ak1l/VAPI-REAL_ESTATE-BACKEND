@@ -1,0 +1,14 @@
+[project]
+name = "real-estate-voice-agent"
+version = "0.1.0"
+description = "FastAPI server for managing Vapi call artifacts"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "requests>=2.31.0",
+    "pydantic>=2.0.0",
+    "vapi-server-sdk>=1.9.0",
+    "pytest>=7.4.0",
+]
