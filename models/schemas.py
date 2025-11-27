@@ -25,3 +25,36 @@ class TranscriptItem(BaseModel):
 class RecentTranscriptsResponse(BaseModel):
     count: int
     transcripts: List[TranscriptItem]
+
+
+class CallSummary(BaseModel):
+    id: Optional[str] = None
+    status: Optional[str] = None
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+    duration: Optional[float] = None
+    language: Optional[str] = None
+    participant: Optional[Any] = None
+    summary: Optional[str] = None
+    success: Optional[bool] = None
+
+
+class SuccessDataPoint(BaseModel):
+    call_id: Optional[str] = None
+    success: Optional[bool] = None
+    started_at: Optional[str] = None
+
+
+class CallMetricsResponse(BaseModel):
+    total_calls: int
+    successful_calls: int
+    success_rate: float
+    average_duration: float
+    min_duration: float
+    max_duration: float
+    start_date: str
+    end_date: str
+    sample_size: int
+    successful_call_ids: List[str]
+    call_summaries: List[CallSummary]
+    success_series: List[SuccessDataPoint]

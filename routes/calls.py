@@ -2,11 +2,13 @@ from fastapi import APIRouter, HTTPException, Query, Header
 from fastapi.responses import StreamingResponse
 from typing import Optional, List
 from services.vapi_service import VapiService
+from services.vapi_metrics import VapiMetricsService
 from models.schemas import (
     CallArtifactsResponse,
     CallListResponse,
     RecentTranscriptsResponse,
     TranscriptItem,
+    CallMetricsResponse,
 )
 import io
 import os
@@ -23,6 +25,15 @@ def get_vapi_service(api_key: Optional[str] = None) -> VapiService:
     if not api_key:
         api_key = os.environ.get('VAPI_API_KEY')
     return VapiService(api_key=api_key)
+
+
+def get_metrics_service(api_key: Optional[str] = None) -> VapiMetricsService:
+    """
+    Helper to instantiate VapiMetricsService.
+    """
+    if not api_key:
+        api_key = os.environ.get("VAPI_API_KEY")
+    return VapiMetricsService(api_key=api_key)
 
 
 @router.get("/", response_model=CallListResponse)
@@ -166,3 +177,23 @@ async def download_recent_recordings(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to download recordings: {str(e)}")
+
+
+@router.get("/metrics", response_model=CallMetricsResponse)
+async def get_call_metrics(
+    days: int = Query(default=30, ge=1, le=365, description="Number of days to evaluate"),
+    limit: int = Query(default=100, ge=1, le=500, description="Max calls to fetch from Vapi"),
+    summary_count: int = Query(default=5, ge=1, le=50, description="Number of most recent call summaries to include"),
+    api_key: Optional[str] = Header(None, alias="X-API-Key", description="Vapi API Key"),
+):
+    """
+    Return aggregate metrics for recent calls.
+    """
+    try:
+        service = get_metrics_service(api_key)
+        metrics = service.get_metrics(days=days, limit=limit, summary_count=summary_count)
+        return CallMetricsResponse(**metrics)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch metrics: {str(e)}")
